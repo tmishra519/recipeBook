@@ -8,7 +8,8 @@
         <cat>Liquor</cat>
         <cat>Cakes</cat>
         <cat>Cake mixes</cat></categories>
-      <yield>1</yield></head>
+      <yield>1</yield>
+    </head>
     <ingredients>
       <ing-div>
         <title/>
