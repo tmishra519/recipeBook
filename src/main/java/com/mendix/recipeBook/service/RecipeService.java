@@ -1,6 +1,7 @@
 package com.mendix.recipeBook.service;
 
 import com.mendix.recipeBook.domain.Recipe;
+import com.mendix.recipeBook.exceptions.DuplicateRecipeNameException;
 import com.mendix.recipeBook.repository.RecipeRepository;
 import jakarta.annotation.PostConstruct;
 import jakarta.validation.ConstraintViolation;
@@ -70,13 +71,15 @@ public class RecipeService {
                         .anyMatch(c -> c.trim().equalsIgnoreCase(recipeCategory)));
     }
 
-    public void addRecipe(Recipe recipe) throws Exception {
+    public void addRecipe(Recipe recipe)
+            throws ConstraintViolationException, DuplicateRecipeNameException {
         validateRecipe(recipe);
         recipeRepository.saveRecipe(recipe);
         categoryService.addCategories(recipe.getCategories());
     }
 
-    public void validateRecipe(Recipe recipe) throws Exception {
+    public void validateRecipe(Recipe recipe) throws
+            ConstraintViolationException, DuplicateRecipeNameException {
         Set<ConstraintViolation<Recipe>> violations =
                 validator.validate(recipe);
 
@@ -88,7 +91,7 @@ public class RecipeService {
         boolean hasUniqueName = existingRecipes.stream().noneMatch(
                 r -> r.getTitle().equalsIgnoreCase(recipe.getTitle()));
         if (!hasUniqueName) {
-            throw new Exception("This recipe already exists in the recipe book. " +
+            throw new DuplicateRecipeNameException("This recipe already exists in the recipe book. " +
                     "Please provide a unique name");
         }
     }
