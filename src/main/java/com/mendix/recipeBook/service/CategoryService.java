@@ -1,0 +1,48 @@
+package com.mendix.recipeBook.service;
+
+import com.mendix.recipeBook.domain.Recipe;
+import com.mendix.recipeBook.repository.CategoryRepository;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+
+@Service
+public class CategoryService {
+
+    private final CategoryRepository categoryRepository;
+
+    public CategoryService(CategoryRepository categoryRepository) {
+        this.categoryRepository = categoryRepository;
+    }
+
+
+    /**
+     * Get all categories
+     *
+     * @return - a list of distinct categories
+     */
+    public List<String> getAllCategories() {
+        return categoryRepository.getAllCategories().stream().toList();
+    }
+
+    /**
+     * Update categories based on a list of recipes
+     *
+     * @param recipes - Current list of in-memory recipes
+     */
+    public void updateCategories(List<Recipe> recipes) {
+        categoryRepository.addCategories(recipes.stream()
+                .flatMap(recipe -> recipe.getCategories()
+                        .stream().map(String::toUpperCase))
+                .toList());
+    }
+
+    /**
+     * Update categories based on a list of categories
+     *
+     * @param categories - Categories to be added
+     */
+    public void addCategories(List<String> categories) {
+        categoryRepository.addCategories(categories);
+    }
+}
