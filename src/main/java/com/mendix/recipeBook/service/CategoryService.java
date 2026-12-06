@@ -4,7 +4,9 @@ import com.mendix.recipeBook.domain.Recipe;
 import com.mendix.recipeBook.repository.CategoryRepository;
 import org.springframework.stereotype.Service;
 
+import java.util.Arrays;
 import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * Service to manage business logic related to categories
@@ -18,6 +20,17 @@ public class CategoryService {
         this.categoryRepository = categoryRepository;
     }
 
+    /**
+     * Convert string to title case
+     *
+     * @param s - String to convert
+     * @return - String s in title case
+     */
+    private static String convertToTitleCase(String s) {
+        return Arrays.stream(s.toLowerCase().split("\\s+"))
+                .map(word -> word.substring(0, 1).toUpperCase() + word.substring(1))
+                .collect(Collectors.joining(" "));
+    }
 
     /**
      * Get all categories
@@ -36,7 +49,8 @@ public class CategoryService {
     public void updateCategories(List<Recipe> recipes) {
         categoryRepository.addCategories(recipes.stream()
                 .flatMap(recipe -> recipe.getCategories()
-                        .stream().map(String::toUpperCase))
+                        .stream()
+                        .map(CategoryService::convertToTitleCase))
                 .toList());
     }
 
@@ -46,6 +60,9 @@ public class CategoryService {
      * @param categories - Categories to be added
      */
     public void addCategories(List<String> categories) {
-        categoryRepository.addCategories(categories);
+        categoryRepository.addCategories(categories
+                .stream()
+                .map(CategoryService::convertToTitleCase)
+                .toList());
     }
 }

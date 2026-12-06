@@ -29,8 +29,8 @@ public class CategoryServiceTest {
     void shouldAddCategoriesFromRecipeList() {
         categoryService.updateCategories(RecipeBookHelper.mockedRecipes());
         assertTrue(categoryService.getAllCategories().containsAll(
-                List.of("MAIN DISH", "CHILI", "BREAKFAST", "DESSERTS",
-                        "PASTA", "CAKES", "LUNCH", "SALADS", "VEGETARIAN")
+                List.of("Main Dish", "Chili", "Breakfast", "Desserts", "Pasta",
+                        "Cakes", "Lunch", "Salads", "Vegetarian")
         ));
     }
 }
