@@ -9,6 +9,9 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+/**
+ * Test class for {@link CategoryService}
+ */
 @SpringBootTest
 public class CategoryServiceTest {
 
@@ -16,15 +19,15 @@ public class CategoryServiceTest {
     CategoryService categoryService;
 
     @Test
-    void shouldAddCategories(){
+    void shouldAddCategories() {
         int initialSize = categoryService.getAllCategories().size();
-        categoryService.addCategories(List.of("DESSERTS","CAKE","SALAD","CAKE"));
-        assertEquals(initialSize+3, categoryService.getAllCategories().size());
+        categoryService.addCategories(List.of("DESSERTS", "CAKE", "SALAD", "CAKE"));
+        assertEquals(initialSize + 3, categoryService.getAllCategories().size());
     }
 
     @Test
-    void shouldAddCategoriesFromRecipeList(){
-       categoryService.updateCategories(RecipeServiceHelper.mockedRecipes());
+    void shouldAddCategoriesFromRecipeList() {
+        categoryService.updateCategories(RecipeBookHelper.mockedRecipes());
         assertTrue(categoryService.getAllCategories().containsAll(
                 List.of("MAIN DISH", "CHILI", "BREAKFAST", "DESSERTS",
                         "PASTA", "CAKES", "LUNCH", "SALADS", "VEGETARIAN")

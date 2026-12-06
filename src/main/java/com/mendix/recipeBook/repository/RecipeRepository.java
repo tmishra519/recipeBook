@@ -3,11 +3,14 @@ package com.mendix.recipeBook.repository;
 import com.mendix.recipeBook.domain.Recipe;
 import com.mendix.recipeBook.service.RecipeReaderService;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
+import org.springframework.stereotype.Repository;
 
 import java.util.List;
 
-@Service
+/**
+ * Class to handle CRUD operations for Recipes
+ */
+@Repository
 public class RecipeRepository {
 
     private final List<Recipe> recipeList;

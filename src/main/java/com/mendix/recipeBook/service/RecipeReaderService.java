@@ -19,6 +19,9 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
+/**
+ * Service to read recipes from XML files and persist them in memory
+ */
 @Service
 public class RecipeReaderService {
 

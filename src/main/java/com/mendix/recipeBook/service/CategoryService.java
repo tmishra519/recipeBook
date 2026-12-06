@@ -6,6 +6,9 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 
+/**
+ * Service to manage business logic related to categories
+ */
 @Service
 public class CategoryService {
 

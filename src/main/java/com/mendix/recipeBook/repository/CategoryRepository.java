@@ -5,6 +5,9 @@ import org.springframework.stereotype.Repository;
 import java.util.HashSet;
 import java.util.List;
 
+/**
+ * Class to handle CRUD operations for categories
+ */
 @Repository
 public class CategoryRepository {
 

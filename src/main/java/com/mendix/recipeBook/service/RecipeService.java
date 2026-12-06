@@ -14,6 +14,9 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 import java.util.Set;
 
+/**
+ * Service to handle business logic related to recipes
+ */
 @Service
 public class RecipeService {
 
@@ -35,10 +38,22 @@ public class RecipeService {
         categoryService.updateCategories(getAllRecipes());
     }
 
+    /**
+     * Get all recipes
+     *
+     * @return - A list of recipes available in the application
+     */
     public List<Recipe> getAllRecipes() {
         return recipeRepository.getAllRecipes();
     }
 
+    /**
+     * Filter recipes based on categories and search keywords
+     *
+     * @param categories - list of categories
+     * @param search     - keyword to search across recipe title, categories and directions
+     * @return - All available recipes filtered on the above criteria
+     */
     public List<Recipe> getFilteredRecipes(List<String> categories, String search) {
         List<Recipe> results = getAllRecipes();
         if (categories != null && !categories.isEmpty()) {
@@ -50,6 +65,13 @@ public class RecipeService {
         return results;
     }
 
+    /**
+     * Filter recipes based on category
+     *
+     * @param recipes    - list of recipes to filter
+     * @param categories - list of categories to filter on
+     * @return - list of recipes where at least one category matches a category in the category search list
+     */
     public List<Recipe> getRecipesFilteredByCategory(List<Recipe> recipes,
                                                      List<String> categories) {
         return recipes.stream()
@@ -57,6 +79,11 @@ public class RecipeService {
                 .toList();
     }
 
+    /**
+     * @param recipes - list of recipes to filter
+     * @param search  - keyword to search on
+     * @return - All recipes with the keyword in title, category or directions
+     */
     public List<Recipe> getRecipesFilteredByKeywords(List<Recipe> recipes, String search) {
         return recipes.stream()
                 .filter(recipe -> recipe.getTitle().toLowerCase().contains(search)
@@ -65,12 +92,26 @@ public class RecipeService {
                 .toList();
     }
 
+    /**
+     * Match a recipe's categories against a list of categories
+     *
+     * @param recipe     - recipe to match
+     * @param categories - list of categories
+     * @return - true if recipe contains atleast one category in the list of categories, false otherwise
+     */
     private boolean hasMatchingCategory(Recipe recipe, List<String> categories) {
         return recipe.getCategories().stream()
                 .anyMatch(recipeCategory -> categories.stream()
                         .anyMatch(c -> c.trim().equalsIgnoreCase(recipeCategory)));
     }
 
+    /**
+     * Validate and add a recipe to the available recipes
+     *
+     * @param recipe - Recipe to add
+     * @throws ConstraintViolationException - Exception thrown when an invalid field in provided
+     * @throws DuplicateRecipeNameException - Exception thrown when a recipe is created with a duplicate name
+     */
     public void addRecipe(Recipe recipe)
             throws ConstraintViolationException, DuplicateRecipeNameException {
         validateRecipe(recipe);
@@ -78,6 +119,13 @@ public class RecipeService {
         categoryService.addCategories(recipe.getCategories());
     }
 
+    /**
+     * Validate recipe against field constraints and with duplication checks
+     *
+     * @param recipe - Recipe to validate
+     * @throws ConstraintViolationException - Exception thrown when an invalid field in provided
+     * @throws DuplicateRecipeNameException - Exception thrown when a recipe is created with a duplicate name
+     */
     public void validateRecipe(Recipe recipe) throws
             ConstraintViolationException, DuplicateRecipeNameException {
         Set<ConstraintViolation<Recipe>> violations =
@@ -96,6 +144,11 @@ public class RecipeService {
         }
     }
 
+    /**
+     * Method to get all categories
+     *
+     * @return - Distinct categories as a list
+     */
     public List<String> getAllCategories() {
         return categoryService.getAllCategories();
     }

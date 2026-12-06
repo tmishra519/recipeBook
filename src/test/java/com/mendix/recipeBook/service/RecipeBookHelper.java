@@ -6,7 +6,10 @@ import com.mendix.recipeBook.domain.Recipe;
 
 import java.util.List;
 
-public class RecipeServiceHelper {
+/**
+ * Class with helper methods to test the recipe book accplication
+ */
+public class RecipeBookHelper {
 
     /**
      * Method to mock recipe data

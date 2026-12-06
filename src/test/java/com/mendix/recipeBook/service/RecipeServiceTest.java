@@ -19,7 +19,7 @@ public class RecipeServiceTest {
 
     @Test
     void shouldFilterByCategory() {
-        List<Recipe> mockedRecipes = RecipeServiceHelper.mockedRecipes();
+        List<Recipe> mockedRecipes = RecipeBookHelper.mockedRecipes();
         assertEquals(2, recipeService.getRecipesFilteredByCategory(mockedRecipes,
                 List.of("Main Dish")).size());
         //Case-insensitive
@@ -32,7 +32,7 @@ public class RecipeServiceTest {
 
     @Test
     void shouldFilterByKeywords() {
-        List<Recipe> mockedRecipes = RecipeServiceHelper.mockedRecipes();
+        List<Recipe> mockedRecipes = RecipeBookHelper.mockedRecipes();
         assertEquals(2, recipeService.getRecipesFilteredByKeywords(mockedRecipes,
                 "Main Dish").size());
         //Case-insensitive
@@ -55,35 +55,35 @@ public class RecipeServiceTest {
 
     @Test
     void shouldThrowExceptionOnBlankTitleWhenAddingRecipe() {
-        Recipe recipe = RecipeServiceHelper.mockedRecipes().getFirst();
+        Recipe recipe = RecipeBookHelper.mockedRecipes().getFirst();
         recipe.setTitle("  ");
         assertThrows(ConstraintViolationException.class, () -> recipeService.addRecipe(recipe));
     }
 
     @Test
     void shouldThrowExceptionOnBlankYieldWhenAddingRecipe() {
-        Recipe recipe = RecipeServiceHelper.mockedRecipes().getFirst();
+        Recipe recipe = RecipeBookHelper.mockedRecipes().getFirst();
         recipe.setYield("  ");
         assertThrows(ConstraintViolationException.class, () -> recipeService.addRecipe(recipe));
     }
 
     @Test
     void shouldThrowExceptionOnEmptyCategoriesWhenAddingRecipe() {
-        Recipe recipe = RecipeServiceHelper.mockedRecipes().getFirst();
+        Recipe recipe = RecipeBookHelper.mockedRecipes().getFirst();
         recipe.setCategories(new ArrayList<>());
         assertThrows(ConstraintViolationException.class, () -> recipeService.addRecipe(recipe));
     }
 
     @Test
     void shouldThrowExceptionOnEmptyIngredientsWhenAddingRecipe() {
-        Recipe recipe = RecipeServiceHelper.mockedRecipes().getFirst();
+        Recipe recipe = RecipeBookHelper.mockedRecipes().getFirst();
         recipe.setIngredientsList(new ArrayList<>());
         assertThrows(ConstraintViolationException.class, () -> recipeService.addRecipe(recipe));
     }
 
     @Test
     void shouldThrowExceptionOnEmptyDirectionsWhenAddingRecipe() {
-        Recipe recipe = RecipeServiceHelper.mockedRecipes().getFirst();
+        Recipe recipe = RecipeBookHelper.mockedRecipes().getFirst();
         recipe.setDirections(new ArrayList<>());
         assertThrows(ConstraintViolationException.class, () -> recipeService.addRecipe(recipe));
 
@@ -91,7 +91,7 @@ public class RecipeServiceTest {
 
     @Test
     void shouldPostValidRecipe() throws Exception {
-        Recipe recipe = RecipeServiceHelper.mockedRecipes().get(3);
+        Recipe recipe = RecipeBookHelper.mockedRecipes().get(3);
         int initialSize = recipeService.getAllRecipes().size();
         recipeService.addRecipe(recipe);
         assertEquals(initialSize + 1, recipeService.getAllRecipes().size());
@@ -99,7 +99,7 @@ public class RecipeServiceTest {
 
     @Test
     void shouldThrowExceptionOnDuplicateName() {
-        Recipe recipe = RecipeServiceHelper.mockedRecipes().get(1);
+        Recipe recipe = RecipeBookHelper.mockedRecipes().get(1);
         assertDoesNotThrow(() -> recipeService.addRecipe(recipe));
         assertThrows(Exception.class, () -> recipeService.addRecipe(recipe));
     }
