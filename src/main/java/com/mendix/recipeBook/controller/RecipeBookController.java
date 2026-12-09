@@ -3,10 +3,13 @@ package com.mendix.recipeBook.controller;
 import com.mendix.recipeBook.domain.Recipe;
 import com.mendix.recipeBook.exceptions.DuplicateRecipeNameException;
 import com.mendix.recipeBook.service.RecipeService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.ConstraintViolationException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -15,6 +18,7 @@ import java.util.List;
 /**
  * Controller for managing the recipe book application APIs
  */
+@Tag(name = "Recipe Book", description = "Recipe Management APIs")
 @RestController
 @RequestMapping("services/api/recipes")
 public class RecipeBookController {
@@ -33,7 +37,9 @@ public class RecipeBookController {
      * @param categories - keywords for searching across categories (nullable)
      * @return List of all recipes which match the keyword and category filters
      */
-    @GetMapping("/all")
+    @Operation(summary = "Get all recipes with support for filtering based on categories or keywords")
+    @GetMapping(value = "/all",
+            produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<Recipe>> getRecipes(
             @RequestParam(required = false) String search,
             @RequestParam(required = false) List<String> categories) {
@@ -45,12 +51,14 @@ public class RecipeBookController {
     }
 
     /**
-     * Valdate and add a recipe to the in memory list
+     * Validate and add a recipe to the in memory list
      *
      * @param recipe - new recipe to be added
      * @return - Ok() if created, otherwise error message
      */
-    @PostMapping("/add")
+    @Operation(summary = "Validate and add a recipe to the recipe book")
+    @PostMapping(value = "/add",
+            consumes = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<String> addRecipe(@RequestBody Recipe recipe) {
         try {
             recipeService.addRecipe(recipe);
@@ -70,7 +78,9 @@ public class RecipeBookController {
     /**
      * Fetch all categories based on the recipes currently loaded in the system
      */
-    @GetMapping("/categories/all")
+    @Operation(summary = "Get all distinct categories")
+    @GetMapping(value = "/categories/all",
+            produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<String>> getAllCategories() {
         try {
             return ResponseEntity.ok().body(recipeService.getAllCategories());
