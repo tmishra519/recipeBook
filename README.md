@@ -70,7 +70,7 @@ Base path:
 ### Get recipes
 
 ``` http
-GET /services/api/recipes/all
+GET /services/api/recipes
 ```
 
 Returns recipes with optional keyword and category filters.
@@ -89,14 +89,14 @@ Returns recipes with optional keyword and category filters.
 Example:
 
 ``` http
-GET http://localhost:8080/services/api/recipes/all?search=almond
+GET http://localhost:8080/services/api/recipes?search=almond
 Accept: application/json
 ```
 
 Example with multiple categories:
 
 ``` http
-GET http://localhost:8080/services/api/recipes/all?categories=chili,cakes
+GET http://localhost:8080/services/api/recipes?categories=chili,cakes
 Accept: application/json
 ```
 
@@ -158,7 +158,7 @@ The current controller returns validation messages for
 ### Get all categories
 
 ``` http
-GET /services/api/recipes/categories/all
+GET /services/api/recipes/categories
 ```
 
 Returns the distinct categories associated with the recipes currently
@@ -167,7 +167,7 @@ loaded in the application.
 Example:
 
 ``` http
-GET http://localhost:8080/services/api/recipes/categories/all
+GET http://localhost:8080/services/api/recipes/categories
 Accept: application/json
 ```
 
@@ -196,15 +196,15 @@ Example:
 
 ``` http
 ### Get all recipes
-GET http://localhost:8080/services/api/recipes/all
+GET http://localhost:8080/services/api/recipes
 Accept: application/json
 
 ### Get categories
-GET http://localhost:8080/services/api/recipes/categories/all
+GET http://localhost:8080/services/api/recipes/categories
 Accept: application/json
 
 ### Add a recipe
-POST http://localhost:8080/services/api/recipes/add
+POST http://localhost:8080/services/api/recipes
 Content-Type: application/json
 Accept: application/json
 

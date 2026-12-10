@@ -112,11 +112,12 @@ public class RecipeService {
      * @throws ConstraintViolationException - Exception thrown when an invalid field in provided
      * @throws DuplicateRecipeNameException - Exception thrown when a recipe is created with a duplicate name
      */
-    public void addRecipe(Recipe recipe)
+    public Recipe addRecipe(Recipe recipe)
             throws ConstraintViolationException, DuplicateRecipeNameException {
         validateRecipe(recipe);
-        recipeRepository.saveRecipe(recipe);
+        Recipe savedRecipe = recipeRepository.saveRecipe(recipe);
         categoryService.addCategories(recipe.getCategories());
+        return savedRecipe;
     }
 
     /**

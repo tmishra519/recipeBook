@@ -20,11 +20,13 @@ public class RecipeRepository {
         recipeList = recipeReaderService.getAllRecipes();
     }
 
-    public List<Recipe> getAllRecipes () {
+    public List<Recipe> getAllRecipes() {
         return this.recipeList;
     }
 
-    public void saveRecipe(Recipe recipe){
+    public Recipe saveRecipe(Recipe recipe) {
         this.recipeList.add(recipe);
+        return this.recipeList.stream().filter(rec -> rec.getTitle().equalsIgnoreCase(recipe.getTitle()))
+                .findFirst().orElseThrow();
     }
 }
