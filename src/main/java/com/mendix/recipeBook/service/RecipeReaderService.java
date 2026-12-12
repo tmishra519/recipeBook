@@ -5,16 +5,15 @@ import com.mendix.recipeBook.domain.IngredientList;
 import com.mendix.recipeBook.domain.Recipe;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Service;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 import org.w3c.dom.NodeList;
-import org.xml.sax.SAXException;
 
+import javax.xml.XMLConstants;
 import javax.xml.parsers.DocumentBuilderFactory;
-import javax.xml.parsers.ParserConfigurationException;
-import java.io.File;
-import java.io.IOException;
+import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -59,17 +58,14 @@ public class RecipeReaderService {
     private void loadRecipes() {
 
         for (String recipeFile : recipeFilesList) {
-            Recipe recipe = new Recipe();
+
             try {
+                InputStream inputStream =
+                        new ClassPathResource(recipeFilesLocation + recipeFile).getInputStream();
 
-                File file = new File(recipeFilesLocation + recipeFile);
+                Document document = createDocument(inputStream);
 
-                Document document = DocumentBuilderFactory.newInstance()
-                        .newDocumentBuilder()
-                        .parse(file);
-
-                document.getDocumentElement().normalize();
-
+                Recipe recipe = new Recipe();
                 // Get recipe title
                 recipe.setTitle(document.getElementsByTagName("title").item(0).getTextContent());
 
@@ -82,7 +78,7 @@ public class RecipeReaderService {
                 recipe.setCategories(parseStringList(document, "cat"));
 
                 recipeList.add(recipe);
-            } catch (ParserConfigurationException | SAXException | IOException e) {
+            } catch (Exception e) {
                 throw new RuntimeException(e);
             }
 
@@ -136,6 +132,37 @@ public class RecipeReaderService {
             recipeIngredientsList.add(new IngredientList("", parseIngredients(ingredientsListXML)));
         }
         return recipeIngredientsList;
+    }
+
+    /**
+     * Create a securely configured XML document.
+     */
+    private Document createDocument(InputStream inputStream)
+            throws Exception {
+
+        DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
+
+        factory.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true);
+        factory.setFeature(
+                "http://apache.org/xml/features/disallow-doctype-decl", true
+        );
+        factory.setFeature(
+                "http://xml.org/sax/features/external-general-entities", false
+        );
+        factory.setFeature(
+                "http://xml.org/sax/features/external-parameter-entities", false
+        );
+
+        factory.setXIncludeAware(false);
+        factory.setExpandEntityReferences(false);
+
+        factory.setAttribute(XMLConstants.ACCESS_EXTERNAL_DTD, "");
+        factory.setAttribute(XMLConstants.ACCESS_EXTERNAL_SCHEMA, "");
+
+        Document document = factory.newDocumentBuilder().parse(inputStream);
+        document.getDocumentElement().normalize();
+
+        return document;
     }
 
     /**
