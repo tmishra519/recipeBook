@@ -2,8 +2,9 @@ package com.mendix.recipeBook.repository;
 
 import org.springframework.stereotype.Repository;
 
-import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
+import java.util.TreeSet;
 
 /**
  * Class to handle CRUD operations for categories
@@ -11,14 +12,15 @@ import java.util.List;
 @Repository
 public class CategoryRepository {
 
-    private final HashSet<String> categories;
+    private final Set<String> categories;
 
     public CategoryRepository() {
-        categories = new HashSet<>();
+        categories = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
     }
 
     /**
-     * Add categories to existing hash set of categories
+     * Add categories to existing set of categories
+     *
      * @param categoriesList - list of categories
      */
     public void addCategories(List<String> categoriesList) {
@@ -27,10 +29,11 @@ public class CategoryRepository {
 
     /**
      * Get all categories
-     * @return - a set of distinct categories
+     *
+     * @return - a set of distinct categories sorted alphabetically
      */
-    public HashSet<String> getAllCategories() {
-        return this.categories;
+    public Set<String> getAllCategories() {
+        return Set.copyOf(this.categories);
     }
 
 

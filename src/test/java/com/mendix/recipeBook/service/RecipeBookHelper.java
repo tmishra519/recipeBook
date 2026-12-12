@@ -5,6 +5,7 @@ import com.mendix.recipeBook.domain.IngredientList;
 import com.mendix.recipeBook.domain.Recipe;
 
 import java.util.List;
+import java.util.UUID;
 
 /**
  * Class with helper methods to test the recipe book accplication
@@ -121,5 +122,30 @@ public class RecipeBookHelper {
         ));
 
         return List.of(chili, pancakes, pasta, cake, salad);
+    }
+
+    /**
+     * Create a valid recipe
+     * @return - Mock valid recipe
+     */
+    public static Recipe validRecipe() {
+        Recipe recipe = new Recipe();
+
+        recipe.setTitle("Recipe test " + UUID.randomUUID());
+        recipe.setYield("4 servings");
+        recipe.setCategories(List.of("Dinner"));
+
+        recipe.setIngredientsList(List.of(
+                new IngredientList("Main", List.of(
+                        new Ingredient("Kidney beans", "can", "1")
+                ))
+        ));
+
+        recipe.setDirections(List.of(
+                "Prepare ingredients",
+                "Cook and serve"
+        ));
+
+        return recipe;
     }
 }

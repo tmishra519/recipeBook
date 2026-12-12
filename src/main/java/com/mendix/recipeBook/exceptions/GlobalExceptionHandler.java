@@ -3,6 +3,8 @@ package com.mendix.recipeBook.exceptions;
 import com.mendix.recipeBook.dto.ApiError;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ConstraintViolationException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.HttpMediaTypeNotSupportedException;
@@ -18,6 +20,8 @@ import java.util.List;
  */
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+    public static final Logger logger = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
     /**
      * Build a response entity from the exception details
@@ -115,6 +119,24 @@ public class GlobalExceptionHandler {
     }
 
     /**
+     * Exception handler for illegal arguments passed to a method
+     *
+     * @param ex      - exception thrown
+     * @param request - Received request
+     * @return - Response entity with details of the error populated
+     */
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ResponseEntity<ApiError> handleIllegalArgument(IllegalArgumentException ex, HttpServletRequest request) {
+
+        return buildErrorResponse(
+                HttpStatus.BAD_REQUEST,
+                ex.getMessage(),
+                List.of(),
+                request
+        );
+    }
+
+    /**
      * Generic runtime exception handler
      *
      * @param ex      - exception
@@ -124,10 +146,10 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ApiError> handleRuntimeException(Exception ex,
                                                            HttpServletRequest request) {
-
+        logger.error("Internal Server Error " + ex.getMessage());
         return buildErrorResponse(
                 HttpStatus.INTERNAL_SERVER_ERROR,
-                "An unexpected error occurred " + ex.getMessage(),
+                "An unexpected error occurred ",
                 List.of(),
                 request
         );

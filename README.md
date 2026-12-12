@@ -1,132 +1,209 @@
-# RecipeBook
+Note: Generated using ChatGPT then edited
 
-NOTE: Initial draft generated with ChatGPT then edited
+# Recipe Book API
 
-A REST API for managing and searching recipes, built with Java 21 and
-Spring Boot. The application exposes endpoints for retrieving recipes,
-filtering them by keywords and categories, adding recipes, and retrieving
-distinct categories.
+A Java 21 / Spring Boot REST API for retrieving, searching, filtering and adding recipes. Recipe data is held in memory
+and the initial recipes are loaded from XML files on application startup.
 
-## Technology stack
+This repository contains the **Java backend** for the Mendix Developer Assignment. The Mendix application (Stories 4 and
+5: recipe overview and recipe details) is maintained in a separate repository.
 
--   **Java:** 21
--   **Spring Boot:** 4.2.0
--   **Build:** Maven
--   **Web:** Spring Boot Web
--   **Validation:** Spring Boot Starter Validation
--   **API documentation:** Springdoc OpenAPI / Swagger UI
--   **Testing:** Spring Boot Starter Test (JUnit 5)
--   **Boilerplate reduction:** Lombok
+## Assignment scope
+
+The backend implements these user stories:
+
+- **Story 1 – Retrieve recipes:** Return all recipes, filter by category, and search relevant recipe fields.
+- **Story 2 – Retrieve categories:** Return the distinct categories available in the loaded recipes.
+- **Story 3 – Add recipes:** Validate new recipes and prevent duplicate recipe names.
+
+The separate Mendix application consumes this API to implement the recipe overview, category navigation and recipe
+details.
+
+## Technology
+
+- Java 21
+- Spring Boot 4.2.0
+- Maven (Maven Wrapper included)
+- Spring Web
+- Jakarta Bean Validation / Spring Boot Validation
+- Springdoc OpenAPI / Swagger UI
+- JUnit 5 and Spring Boot Test
+- Lombok
 
 ## Prerequisites
 
--   JDK 21
--   Maven, or the Maven Wrapper included with the project
--   IntelliJ IDEA (optional)
+- JDK 21
+- No separate Maven installation is required; use the included Maven Wrapper.
 
-## Getting started
+Check the Java version:
 
-### Build and test
-
-On Windows:
-
-``` powershell
-.\mvnw.cmd clean test
+```bash
+java -version
 ```
 
-On macOS or Linux:
+## Build and run
 
-``` bash
+### Run the test suite
+
+macOS / Linux:
+
+```bash
 ./mvnw clean test
 ```
 
-Alternatively, if Maven is installed globally, run `mvn clean test`.
+Windows (PowerShell):
 
-### Run the application
-
-On Windows:
-
-``` powershell
-.\mvnw.cmd spring-boot:run
+```powershell
+.\mvnw.cmd clean test
 ```
 
-On macOS or Linux:
+### Start the application
 
-``` bash
+macOS / Linux:
+
+```bash
 ./mvnw spring-boot:run
 ```
 
-The examples below assume the application runs on port `8080`. Adjust
-the URLs if your configuration uses another port.
+Windows (PowerShell):
 
-## API
-
-Base path:
-
-``` text
-/services/api/recipes
+```powershell
+.\mvnw.cmd spring-boot:run
 ```
 
-### Get recipes
+The API is available at:
 
-``` http
+http://localhost:8080
+
+### Build an executable JAR
+
+```bash
+./mvnw clean package
+```
+
+Run the generated JAR:
+
+```bash
+java -jar target/recipeBook-0.0.1-SNAPSHOT.jar
+```
+
+## Initial recipe data and storage
+
+The initial recipe XML files are stored under:
+
+```text
+src/main/resources/recipes/
+```
+
+The application loads these resources into an in-memory recipe collection when it starts.
+
+Categories are derived from the loaded recipes and updated when a new recipe is added.
+
+**Important:** This assignment uses in-memory storage, not a database.
+
+Recipes added through the API are available while that application process is running. They are lost when the
+application stops or restarts; the original XML recipes are loaded again on startup.
+
+## REST API
+
+Base URL:
+
+```text
+http://localhost:8080/services/api/recipes
+```
+
+All successful responses use JSON.
+
+### 1. Retrieve recipes
+
+```http
 GET /services/api/recipes
 ```
 
-Returns recipes with optional keyword and category filters.
+Without query parameters, returns all recipes.
 
-  ------------------------------------------------------------------------
-  Parameter                                 Required Description
-  --------------------- ---------------------------- ---------------------
-  `search`                                        No Keyword used to
-                                                     filter recipes.
+Optional query parameters:
 
-  `categories`                                    No One or more category
-                                                     values used to filter
-                                                     recipes.
-  ------------------------------------------------------------------------
+| Parameter    | Description                                                                                                            | Example                           |
+|--------------|------------------------------------------------------------------------------------------------------------------------|-----------------------------------|
+| `categories` | One or more categories to filter by. Multiple values can be supplied as comma-separated values or repeated parameters. | `?categories=Desserts,Vegetarian` |
+| `search`     | Search text matched against relevant recipe fields.                                                                    | `?search=zucchini`                |
 
-Example:
+The category and search filters can be combined. A recipe must match the category filter and the search filter to be
+returned.
 
-``` http
-GET http://localhost:8080/services/api/recipes?search=almond
-Accept: application/json
+Search covers:
+
+- Recipe title
+- Categories
+- Directions
+- Ingredient names
+
+Examples:
+
+```bash
+curl "http://localhost:8080/services/api/recipes"
 ```
 
-Example with multiple categories:
-
-``` http
-GET http://localhost:8080/services/api/recipes?categories=chili,cakes
-Accept: application/json
+```bash
+curl "http://localhost:8080/services/api/recipes?categories=Desserts"
 ```
 
-### Add a recipe
+```bash
+curl "http://localhost:8080/services/api/recipes?search=zucchini"
+```
 
-``` http
-POST /services/api/recipes/add
+```bash
+curl "http://localhost:8080/services/api/recipes?categories=Vegetarian,Desserts&search=almond"
+```
+
+### 2. Retrieve categories
+
+```http
+GET /services/api/recipes/categories
+```
+
+Returns the distinct categories associated with the recipes currently in memory.
+
+Examples:
+
+```bash
+curl "http://localhost:8080/services/api/recipes/categories"
+```
+
+### 3. Add a recipe
+
+```http
+POST /services/api/recipes
 Content-Type: application/json
 ```
 
-Adds a recipe. The request body must be JSON matching the `Recipe`
-model.
+Example request body:
 
-Example:
-
-``` http
-POST http://localhost:8080/services/api/recipes/add
-Content-Type: application/json
-Accept: application/json
-
+```json
 {
   "title": "Roasted Mediterranean Vegetable Couscous",
   "yield": "4 servings",
-  "categories": ["VEGETABLES", "VEGETARIAN", "LUNCH"],
+  "totalTime": "30 minutes",
+  "categories": [
+    "VEGETABLES",
+    "VEGETARIAN",
+    "LUNCH"
+  ],
   "ingredientsList": [
     {
       "title": "Roasted Vegetables",
       "ingredients": [
-        {"name": "Zucchini", "unit": "piece", "quantity": "1"},
-        {"name": "Red bell pepper", "unit": "piece", "quantity": "1"}
+        {
+          "name": "Zucchini",
+          "unit": "piece",
+          "quantity": "1"
+        },
+        {
+          "name": "Red bell pepper",
+          "unit": "piece",
+          "quantity": "1"
+        }
       ]
     }
   ],
@@ -139,113 +216,167 @@ Accept: application/json
 }
 ```
 
-Current controller responses:
+### Total preparation/cooking time
 
-  -----------------------------------------------------------------------
-  Status                              Meaning
-  ----------------------------------- -----------------------------------
-  `201 Created`                       Recipe was added successfully.
+The `totalTime` field is optional.
 
-  `400 Bad Request`                   Recipe validation failed or the
-                                      recipe name is a duplicate.
-  -----------------------------------------------------------------------
+If it is omitted, the recipe model defaults it to:
 
-The current controller returns validation messages for
-`ConstraintViolationException` and the message from
-`DuplicateRecipeNameException`. Duplicate names currently return
-`400 Bad Request` in this implementation.
-
-### Get all categories
-
-``` http
-GET /services/api/recipes/categories
-```
-
-Returns the distinct categories associated with the recipes currently
-loaded in the application.
-
-Example:
-
-``` http
-GET http://localhost:8080/services/api/recipes/categories
-Accept: application/json
-```
-
-## Swagger / OpenAPI
-
-The project includes Springdoc OpenAPI UI.
-
-When the application is running, open:
-
--   Swagger UI: `http://localhost:8080/swagger-ui/index.html`
--   OpenAPI JSON: `http://localhost:8080/v3/api-docs`
-
-Swagger UI provides an interactive view of the API and allows you to
-execute requests from the browser.
-
-## Testing requests in IntelliJ IDEA
-
-IntelliJ IDEA's HTTP Client supports `.http` request files.
-
-1.  Create a file with the `.http` extension, such as `requests.http`.
-2.  Add the HTTP method and URL, headers, a blank line, and (for POST)
-    the JSON body.
-3.  Click the green run icon beside a request.
-
-Example:
-
-``` http
-### Get all recipes
-GET http://localhost:8080/services/api/recipes
-Accept: application/json
-
-### Get categories
-GET http://localhost:8080/services/api/recipes/categories
-Accept: application/json
-
-### Add a recipe
-POST http://localhost:8080/services/api/recipes
-Content-Type: application/json
-Accept: application/json
-
+```json
 {
-  "title": "Example Vegetable Couscous",
-  "yield": "4 servings",
-  "categories": ["VEGETABLES", "LUNCH"],
-  "ingredientsList": [
-    {
-      "title": "Main ingredients",
-      "ingredients": [
-        {"name": "Couscous", "unit": "gram", "quantity": "250"}
-      ]
-    }
-  ],
-  "directions": [
-    "Prepare the couscous.",
-    "Serve warm."
-  ]
+  "totalTime": "Unknown"
 }
 ```
 
-## Dependencies
+A supplied value can be a readable duration, for example:
 
-The Maven project currently includes:
+- `30 minutes`
+- `45 minutes`
+- `1 hour 15 minutes`
 
--   `spring-boot-starter`
--   `spring-boot-starter-web`
--   `spring-boot-starter-validation`
--   `lombok`
--   `springdoc-openapi-starter-webmvc-ui` (`3.2.1`)
--   `spring-boot-starter-test` (test scope)
+This allows recipes without known preparation or cooking times to be displayed without inventing values.
 
-The Spring Boot parent version is `4.2.0`, and the project targets Java
-21.
+### Validation rules
 
-## Notes
+The API validates incoming recipe data:
 
--   Recipe request bodies use the `Recipe` model fields: `title`,
-    `yield`, `categories`, `ingredientsList`, and `directions`.
--   Ingredient quantities are strings in the examples, allowing values
-    such as fractions and decimal quantities.
--   Endpoint paths and response behavior described here are based on the
-    supplied `RecipeBookController` implementation.
+- Recipe title must not be blank.
+- Yield must not be blank.
+- At least one category must be supplied.
+- Category values must not be blank.
+- At least one ingredient group must be supplied.
+- Ingredient groups must contain ingredients.
+- Ingredient names must not be blank.
+- At least one direction/step must be supplied.
+- Direction values must not be blank.
+- Recipe names must be unique, ignoring case and surrounding whitespace.
+
+Example request:
+
+```bash
+curl -X POST "http://localhost:8080/services/api/recipes" \
+  -H "Content-Type: application/json" \
+  -H "Accept: application/json" \
+  -d '{
+    "title": "Roasted Mediterranean Vegetable Couscous",
+    "yield": "4 servings",
+    "totalTime": "30 minutes",
+    "categories": ["VEGETABLES", "LUNCH"],
+    "ingredientsList": [
+      {
+        "title": "Main ingredients",
+        "ingredients": [
+          {
+            "name": "Couscous",
+            "unit": "gram",
+            "quantity": "250"
+          }
+        ]
+      }
+    ],
+    "directions": [
+      "Prepare the couscous.",
+      "Serve warm."
+    ]
+  }'
+```
+
+## HTTP status codes
+
+| Status                       | Meaning                                              |
+|------------------------------|------------------------------------------------------|
+| `200 OK`                     | Recipes or categories were retrieved successfully.   |
+| `201 Created`                | Recipe was created successfully.                     |
+| `400 Bad Request`            | Request body is invalid or recipe validation failed. |
+| `409 Conflict`               | A recipe with the same name already exists.          |
+| `415 Unsupported Media Type` | The request content type is not supported.           |
+| `500 Internal Server Error`  | An unexpected server-side error occurred.            |
+
+Error responses use the `ApiError` response structure, containing the timestamp, HTTP status, error, message, details
+and request path.
+
+## API documentation
+
+When the application is running:
+
+- Swagger UI: http://localhost:8080/swagger-ui/index.html
+- OpenAPI JSON: http://localhost:8080/v3/api-docs
+
+## Tests
+
+Run all automated backend tests with:
+
+```bash
+./mvnw clean test
+```
+
+The backend tests cover:
+
+- Recipe retrieval and filtering
+- Category handling
+- XML parsing and loading
+- Recipe creation
+- Duplicate-name handling
+- Input validation
+- Nested ingredient validation
+- Search functionality
+- Controller HTTP behaviour
+
+Backend unit tests cover Stories 1–3. The assignment does not require automated tests for the Mendix portion.
+
+## Design decisions
+
+### In-memory storage
+
+In-memory storage was selected because the assignment explicitly requires recipes to be stored in memory.
+
+### XML initialisation
+
+The supplied XML files provide the initial recipe dataset. The application loads them during startup.
+
+### Layered architecture
+
+The application separates responsibilities:
+
+- Controllers handle HTTP requests and responses.
+- Services contain application and business logic.
+- Repositories manage in-memory collections.
+
+### Validation
+
+Jakarta Bean Validation is used to validate recipe input, including nested ingredient structures.
+
+### Duplicate handling
+
+Duplicate recipe names are treated as a conflict and return HTTP `409 Conflict`.
+
+### No database
+
+Persistence beyond the lifetime of the running application is intentionally outside this assignment's backend scope.
+
+## Repository structure
+
+```text
+src/
+  main/
+    java/com/mendix/recipeBook/
+      controller/     REST controllers
+      domain/         Recipe and ingredient models
+      dto/            API response models
+      exceptions/     Custom exceptions and global error handling
+      repository/     In-memory repositories
+      service/        Business logic and XML loading
+    resources/
+      recipes/        Initial recipe XML files
+  test/
+    java/             Backend unit and web-layer tests
+```
+
+## Assignment deliverables
+
+This repository contains the Java REST backend.
+
+The Mendix application is maintained separately and consumes the endpoints documented above.
+
+For a complete assignment handover, provide access to both repositories and include the Mendix project invitation/access
+details requested in the assignment.

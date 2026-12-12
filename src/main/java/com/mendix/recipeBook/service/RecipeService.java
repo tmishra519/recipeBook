@@ -6,9 +6,7 @@ import com.mendix.recipeBook.repository.RecipeRepository;
 import jakarta.annotation.PostConstruct;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.ConstraintViolationException;
-import jakarta.validation.Validation;
 import jakarta.validation.Validator;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -26,11 +24,11 @@ public class RecipeService {
 
     private final Validator validator;
 
-    @Autowired
-    public RecipeService(RecipeRepository recipeRepository, CategoryService categoryService) {
+    public RecipeService(RecipeRepository recipeRepository, CategoryService categoryService,
+                         Validator validator) {
         this.recipeRepository = recipeRepository;
         this.categoryService = categoryService;
-        validator = Validation.buildDefaultValidatorFactory().getValidator();
+        this.validator = validator;
     }
 
     @PostConstruct
@@ -60,7 +58,7 @@ public class RecipeService {
             results = getRecipesFilteredByCategory(results, categories);
         }
         if (search != null && !search.trim().isEmpty()) {
-            results = getRecipesFilteredByKeywords(results, search.toLowerCase());
+            results = getRecipesFilteredByKeywords(results, search);
         }
         return results;
     }
@@ -82,13 +80,17 @@ public class RecipeService {
     /**
      * @param recipes - list of recipes to filter
      * @param search  - keyword to search on
-     * @return - All recipes with the keyword in title, category or directions
+     * @return - All recipes with the keyword in title, category, directions or ingredients
      */
     public List<Recipe> getRecipesFilteredByKeywords(List<Recipe> recipes, String search) {
+        String keyword = search.trim().toLowerCase();
         return recipes.stream()
-                .filter(recipe -> recipe.getTitle().toLowerCase().contains(search)
-                        || hasMatchingCategory(recipe, List.of(search))
-                        || recipe.getDirections().stream().anyMatch(dir -> dir.toLowerCase().contains(search)))
+                .filter(recipe -> recipe.getTitle().toLowerCase().contains(keyword)
+                        || hasMatchingCategory(recipe, List.of(keyword))
+                        || recipe.getDirections().stream().anyMatch(dir -> dir.toLowerCase().contains(keyword))
+                        || recipe.getIngredientsList().stream()
+                            .flatMap(group -> group.getIngredients().stream())
+                            .anyMatch(ingredient -> ingredient.getName().toLowerCase().contains(keyword)))
                 .toList();
     }
 
@@ -125,10 +127,14 @@ public class RecipeService {
      *
      * @param recipe - Recipe to validate
      * @throws ConstraintViolationException - Exception thrown when an invalid field in provided
-     * @throws DuplicateRecipeNameException - Exception thrown when a recipe is created with a duplicate name
      */
     public void validateRecipe(Recipe recipe) throws
-            ConstraintViolationException, DuplicateRecipeNameException {
+            ConstraintViolationException, IllegalArgumentException {
+
+        if(recipe == null){
+            throw new IllegalArgumentException("Recipe cannot be null");
+        }
+
         Set<ConstraintViolation<Recipe>> violations =
                 validator.validate(recipe);
 
@@ -136,13 +142,6 @@ public class RecipeService {
             throw new ConstraintViolationException(violations);
         }
 
-        List<Recipe> existingRecipes = getAllRecipes();
-        boolean hasUniqueName = existingRecipes.stream().noneMatch(
-                r -> r.getTitle().equalsIgnoreCase(recipe.getTitle()));
-        if (!hasUniqueName) {
-            throw new DuplicateRecipeNameException("This recipe already exists in the recipe book. " +
-                    "Please provide a unique name");
-        }
     }
 
     /**
